@@ -42,7 +42,7 @@ Here is the main workflow:
   ```
 
 - **Parameter-name injection**: pages that echo the parameter name
-  (`name=""><1337fparamx"'>"`), using benign markers.
+  (`<1337fparamx"'>`), using benign markers.
 
 - **Static + dynamic**: bundled parameter wordlists plus harvested names,
   25 parameters per request sent through Nuclei, with a unique marker per
@@ -70,10 +70,6 @@ nuclei -version
 `edgeproxy.py`, `xss.yaml` and `xss-post.yaml` are embedded. A `wordlists/`
 directory next to the script takes precedence.
 
-`install.sh` installs the Python requirements and runs the fallparams check.
-fallparams is required for parameter discovery; `tools/build_fallparams.sh`
-checks the installed binary and patches issue #9 in place, silently. The
-patched build needs Go 1.21+.
 
 ## Usage
 
@@ -172,7 +168,3 @@ work. Huge thanks to:
 None of this would exist without their work. Please star their repositories.
 
 **Authorized testing only.** You are responsible for every target you scan.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
