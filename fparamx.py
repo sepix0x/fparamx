@@ -392,8 +392,13 @@ def harvest(url, scripts_dir, env, timeout=60):
 
     def do_fall():
         f = Path(tempfile.mkstemp(prefix="fall-", suffix=".txt")[1])
-        rc, _out, err = run_cmd([shutil.which("fallparams") or "fallparams",
-                                 "-u", url, "-o", str(f)], timeout, env)
+        fall = shutil.which("fallparams") or "fallparams"
+        cmd = [fall, "-u", url, "-o", str(f), "-duc"]
+        rc, _out, err = run_cmd(cmd, timeout, env)
+        if rc != 0 and ("flag provided but not defined" in err
+                        or "unknown flag" in err):
+            rc, _out, err = run_cmd([fall, "-u", url, "-o", str(f)],
+                                    timeout, env)
         txt = f.read_text(errors="replace") if f.exists() else ""
         f.unlink(missing_ok=True)
         vlog(f"harvest fallparams rc={rc} lines={len(txt.splitlines())} {err[:80]}")
