@@ -61,19 +61,17 @@ Here is the main workflow:
 ```bash
 git clone https://github.com/sepix0x/fparamx.git
 cd fparamx
-python3 -m pip install -r requirements.txt
+bash install.sh
 
 nuclei -version
-
-# required: self-checking; patches broken fallparams in place
-bash tools/build_fallparams.sh
 ```
 
 `fparamx.py` is a single self-contained file: `paramfinder.py`,
 `edgeproxy.py`, `xss.yaml` and `xss-post.yaml` are embedded. A `wordlists/`
 directory next to the script takes precedence.
 
-fallparams is required for parameter discovery. `tools/build_fallparams.sh`
+`install.sh` installs the Python requirements and runs the fallparams check.
+fallparams is required for parameter discovery: `tools/build_fallparams.sh`
 checks the installed binary and, if it panics (issue #9), builds and installs
 the fixed version in place, silently. The build needs Go 1.21+.
 
@@ -141,6 +139,7 @@ stdout. Findings are colored on a TTY; piped output stays plain.
 
 ```
 fparamx.py             single-file scanner (embedded helpers + wordlists)
+install.sh             one-shot deps + fallparams installer
 wordlists/             source support files (embedded by tools/build_embed.py)
   paramfinder.py       parameter-name discovery helper
   edgeproxy.py         plain-HTTP -> browser-TLS shim for nuclei
