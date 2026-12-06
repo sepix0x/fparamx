@@ -70,10 +70,6 @@ nuclei -version
 `edgeproxy.py`, `xss.yaml` and `xss-post.yaml` are embedded. A `wordlists/`
 directory next to the script takes precedence.
 
-`install.sh` installs the Python requirements and runs the fallparams check.
-fallparams is required for parameter discovery; the script patches issue #9
-in place, silently. Go 1.21+ is needed for that build.
-
 ## Usage
 
 ```bash
