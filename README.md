@@ -13,7 +13,7 @@ faster and more efficient? I finally decided to put this into action and built
 **fparamx**.
 
 It uses Nuclei as its main engine and finds reflected XSS by injecting benign,
-uniquely marked values — not payloads. That distinction matters: fparamx does
+uniquely marked values, not payloads. That distinction matters: fparamx does
 not spray XSS payloads everywhere. It harmlessly searches for vulnerable
 parameters and paths, looking for reflection points.
 
@@ -32,7 +32,7 @@ Here is the main workflow:
 
 ## Features
 
-- **GET query, POST body and POST query** — every parameter, each surface
+- **GET query, POST body and POST query**: every parameter, each surface
   isolated:
 
   ```text
@@ -42,7 +42,7 @@ Here is the main workflow:
   parameter=<1337fparamx"'>
   ```
 
-- **Reflections in the path** — the value is also tested in the URL path, not
+- **Reflections in the path**: the value is also tested in the URL path, not
   just as a parameter:
 
   ```text
@@ -50,17 +50,17 @@ Here is the main workflow:
   POST https://target.com/<1337fparamx"'>
   ```
 
-- **Parameter-name injection** — pages that echo the parameter name
+- **Parameter-name injection**: pages that echo the parameter name
   (`name=""><1337fparamx"'>"`), using benign `"><label"'>` markers.
 
-- **Static + dynamic** — bundled parameter wordlists plus harvested names,
+- **Static + dynamic**: bundled parameter wordlists plus harvested names,
   25 parameters per request sent through Nuclei, with a unique marker per
   parameter. The built-in private wordlist contains **1,534 parameters**
   gathered over the years; they are the names most likely to be vulnerable to
   XSS in web applications. Dynamic templates are also built with 25 parameters
   per request from the target's HTML source.
 
-- **Context-aware** — reports raw reflections and suppresses escaped ones and
+- **Context-aware**: reports raw reflections and suppresses escaped ones and
   URL echoes; recognizes Cloudflare, Akamai, Imperva, Sucuri, AWS WAF, F5,
   CloudFront, Azure Front Door, Barracuda and FortiWeb block pages.
 
@@ -135,11 +135,11 @@ GET  https://target.com/app?%22%3E%3C1337fparamx%22%27%3E=1  (param name: "><133
 POST https://target.com/app  (body param name: "><1337fparamx"'>)
 ```
 
-- **GET / POST query** — the parameter is in the URL.
-- **POST body** — the full URL is shown, followed by the vulnerable body
+- **GET / POST query**: the parameter is in the URL.
+- **POST body**: the full URL is shown, followed by the vulnerable body
   parameter.
-- **Path** — the mutated path is shown.
-- **Name** — the parameter name that reflected.
+- **Path**: the mutated path is shown.
+- **Name**: the parameter name that reflected.
 
 `-o FILE` saves the same lines; `FILE.done` tracks `--resume`. Escaped
 reflections and URL echoes are counted on stderr with `-v`, never printed to
@@ -172,11 +172,11 @@ fparamx is a thin orchestration layer on top of other people's excellent
 work. Huge thanks to:
 
 - **[ProjectDiscovery](https://github.com/projectdiscovery) and
-  [nuclei](https://github.com/projectdiscovery/nuclei)** — the scanning
+  [nuclei](https://github.com/projectdiscovery/nuclei)**: the scanning
   engine, HTTP templating and matcher system that make dynamic reflection
   detection possible.
 - **[ImAyrix](https://github.com/ImAyrix) and
-  [fallparams](https://github.com/ImAyrix/fallparams)** — the parameter
+  [fallparams](https://github.com/ImAyrix/fallparams)**: the parameter
   discovery tool fparamx uses to find hidden parameters.
 
 None of this would exist without their work. Please star their repositories.
@@ -184,4 +184,4 @@ None of this would exist without their work. Please star their repositories.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
