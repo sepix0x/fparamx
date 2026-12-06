@@ -19,25 +19,48 @@ parameters and paths, looking for reflection points.
 
 Here is the main workflow:
 
-Target is given to fparamx → it searches the HTML for hidden parameters using
-fallparams and a built-in parameter finder, then merges them → builds a dynamic
-template from those parameters → searches for reflections using both POST and
-GET methods and matches them with a built-in nuclei matcher template → outputs
-the vulnerable parameters.
-
-> **Authorized testing only.** You are responsible for every target you scan.
+1. A target is given to fparamx, which searches the HTML source for hidden
+   parameters.
+2. It uses **fallparams** and a built-in parameter finder, then merges the
+   parameters.
+3. It builds a dynamic template from those parameters by constructing dynamic
+   URLs with them.
+4. It sends HTTP requests through **Nuclei** for reflections using both POST
+   and GET methods, and matches them with a built-in matcher template.
+5. If vulnerable parameters are found, it prints the full URL, the vulnerable
+   parameter and its value.
 
 ## Features
 
-- **GET query, POST body and POST query** for every parameter, each surface
-  isolated, plus path-segment injection.
-- **Parameter-name injection** for pages that echo the parameter *name*
-  (e.g. `name=""><1337fparamx"'>"`), using benign `"><label"'>` markers.
-- **Reflections in the path** — not just parameters; the value is also tested
-  in the URL path.
-- **Static + dynamic**: bundled parameter wordlists plus harvested names,
-  25 parameters per request, with a unique marker per parameter.
-- **Context-aware**: reports raw reflections and suppresses escaped ones and
+- **GET query, POST body and POST query** — every parameter, each surface
+  isolated:
+
+  ```text
+  GET  https://target.com?parameter=<1337fparamx"'>
+  POST https://target.com?parameter=<1337fparamx"'>
+  POST https://target.com
+  parameter=<1337fparamx"'>
+  ```
+
+- **Reflections in the path** — the value is also tested in the URL path, not
+  just as a parameter:
+
+  ```text
+  GET  https://target.com/<1337fparamx"'>
+  POST https://target.com/<1337fparamx"'>
+  ```
+
+- **Parameter-name injection** — pages that echo the parameter name
+  (`name=""><1337fparamx"'>"`), using benign `"><label"'>` markers.
+
+- **Static + dynamic** — bundled parameter wordlists plus harvested names,
+  25 parameters per request sent through Nuclei, with a unique marker per
+  parameter. The built-in private wordlist contains **1,534 parameters**
+  gathered over the years; they are the names most likely to be vulnerable to
+  XSS in web applications. Dynamic templates are also built with 25 parameters
+  per request from the target's HTML source.
+
+- **Context-aware** — reports raw reflections and suppresses escaped ones and
   URL echoes; recognizes Cloudflare, Akamai, Imperva, Sucuri, AWS WAF, F5,
   CloudFront, Azure Front Door, Barracuda and FortiWeb block pages.
 
@@ -51,7 +74,7 @@ python3 -m pip install -r requirements.txt
 
 nuclei -version
 
-# required: patched fallparams (self-checking; patches in place if broken)
+# required: self-checking; patches broken fallparams in place
 bash tools/build_fallparams.sh
 ```
 
@@ -60,30 +83,30 @@ bash tools/build_fallparams.sh
 directory next to the script takes precedence.
 
 fallparams is required for parameter discovery. `tools/build_fallparams.sh`
-checks the installed binary; if it panics (issue #9), it patches and installs
-the fixed build in place, silently. The build needs Go 1.21+.
+checks the installed binary and, if it panics (issue #9), builds and installs
+the fixed version in place, silently. The build needs Go 1.21+.
 
 ## Usage
 
 ```bash
 # single URL
-python3 fparamx.py -u https://target/app?x=1
+python3 fparamx.py -u https://target.com/app?x=1
 
 # multiple targets, parallel, resumable output
 python3 fparamx.py -l targets.txt --workers 8 -o hits.txt --resume
 
 # custom benign probe values (replaces the built-in <1337fparamx"'>)
-python3 fparamx.py -u https://target --value staging --value 'test<x"'
+python3 fparamx.py -u https://target.com --value staging --value 'test<x"'
 
 # skip static wordlists / the TLS shim / name injection
-python3 fparamx.py -u https://target --no-static --no-shim --no-name
+python3 fparamx.py -u https://target.com --no-static --no-shim --no-name
 
 # custom static parameter list, or a full template directory
-python3 fparamx.py -u https://target --wordlist params.txt
-python3 fparamx.py -u https://target --tpl my-templates/
+python3 fparamx.py -u https://target.com --wordlist params.txt
+python3 fparamx.py -u https://target.com --tpl my-templates/
 
 # proxy (bare --proxy uses FPARAMX_PROXY or socks5h://127.0.0.1:10808)
-python3 fparamx.py -u https://target --proxy socks5h://127.0.0.1:10808
+python3 fparamx.py -u https://target.com --proxy socks5h://127.0.0.1:10808
 ```
 
 Targets may also be positional URLs or a positional file of URLs.
@@ -103,7 +126,7 @@ rejected before any request.
 
 ### Output
 
-```
+```text
 GET  https://target.com/app?param=%3C1337fparamx%22%27%3E
 POST https://target.com/app?param=%3C1337fparamx%22%27%3E
 POST https://target.com/app  (body: param=<1337fparamx"'>)
@@ -133,7 +156,7 @@ wordlists/             source support files (embedded by tools/build_embed.py)
   xss.yaml             static GET parameter wordlist
   xss-post.yaml        static POST parameter wordlist
 tools/build_embed.py   rebuild the embedded archive in fparamx.py
-tools/build_fallparams.sh  build patched fallparams (issue #9)
+tools/build_fallparams.sh  self-check and patch fallparams (issue #9)
 ```
 
 After editing anything under `wordlists/`, run:
@@ -154,9 +177,7 @@ work. Huge thanks to:
   detection possible.
 - **[ImAyrix](https://github.com/ImAyrix) and
   [fallparams](https://github.com/ImAyrix/fallparams)** — the parameter
-  discovery tool fparamx uses to find hidden parameters. `tools/build_fallparams.sh`
-  builds a patched fallparams for the
-  [issue #9](https://github.com/ImAyrix/fallparams/issues/9) guard.
+  discovery tool fparamx uses to find hidden parameters.
 
 None of this would exist without their work. Please star their repositories.
 
