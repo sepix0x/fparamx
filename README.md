@@ -21,8 +21,6 @@ Here is the main workflow:
 5. If vulnerable parameters are found, it prints the full URL, the vulnerable
    parameter and its value.
 
-> **Authorized testing only.** You are responsible for every target you scan.
-
 ## Features
 
 - **GET query, POST body and POST query**: every parameter, each surface
@@ -44,7 +42,7 @@ Here is the main workflow:
   ```
 
 - **Parameter-name injection**: pages that echo the parameter name
-  (`"><1337fparamx"'>"=test`), using benign markers.
+  (`name=""><1337fparamx"'>"`), using benign markers.
 
 - **Static + dynamic**: bundled parameter wordlists plus harvested names,
   25 parameters per request sent through Nuclei, with a unique marker per
@@ -64,11 +62,18 @@ Here is the main workflow:
 git clone https://github.com/sepix0x/fparamx.git
 cd fparamx
 bash install.sh
+
+nuclei -version
 ```
 
 `fparamx.py` is a single self-contained file: `paramfinder.py`,
 `edgeproxy.py`, `xss.yaml` and `xss-post.yaml` are embedded. A `wordlists/`
 directory next to the script takes precedence.
+
+`install.sh` installs the Python requirements and runs the fallparams check.
+fallparams is required for parameter discovery; `tools/build_fallparams.sh`
+checks the installed binary and patches issue #9 in place, silently. The
+patched build needs Go 1.21+.
 
 ## Usage
 
@@ -134,6 +139,7 @@ stdout. Findings are colored on a TTY; piped output stays plain.
 
 ```
 fparamx.py             single-file scanner (embedded helpers + wordlists)
+install.sh             one-shot deps + fallparams installer
 wordlists/             source support files (embedded by tools/build_embed.py)
   paramfinder.py       parameter-name discovery helper
   edgeproxy.py         plain-HTTP -> browser-TLS shim for nuclei
@@ -154,6 +160,7 @@ python3 tools/build_embed.py
 
 fparamx is a thin orchestration layer on top of other people's excellent
 work. Huge thanks to:
+
 - **[ProjectDiscovery](https://github.com/projectdiscovery) and
   [nuclei](https://github.com/projectdiscovery/nuclei)**: the scanning
   engine, HTTP templating and matcher system that make dynamic reflection
