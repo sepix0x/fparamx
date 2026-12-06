@@ -80,7 +80,7 @@ python3 fparamx.py -u https://target.com/app?x=1
 python3 fparamx.py -l targets.txt --workers 8 -o hits.txt --resume
 
 # custom benign probe values (replaces the built-in <1337fparamx"'>)
-python3 fparamx.py -u https://target.com --value staging --value 'test<x"'
+python3 fparamx.py -u https://target.com --value staging --value '<test"'
 
 # skip static wordlists / the TLS shim / name injection
 python3 fparamx.py -u https://target.com --no-static --no-shim --no-name
@@ -89,8 +89,8 @@ python3 fparamx.py -u https://target.com --no-static --no-shim --no-name
 python3 fparamx.py -u https://target.com --wordlist params.txt
 python3 fparamx.py -u https://target.com --tpl my-templates/
 
-# proxy (bare --proxy uses FPARAMX_PROXY or socks5h://127.0.0.1:10808)
-python3 fparamx.py -u https://target.com --proxy socks5h://127.0.0.1:10808
+# proxy (bare --proxy uses FPARAMX_PROXY or socks5h://127.0.0.1:8080)
+python3 fparamx.py -u https://target.com --proxy socks5h://127.0.0.1:8080
 ```
 
 Targets may also be positional URLs or a positional file of URLs.
