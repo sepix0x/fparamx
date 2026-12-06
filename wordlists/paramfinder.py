@@ -174,7 +174,6 @@ def skip_ws(s, i):
 
 
 def match_balanced(s, start, o="(", c=")"):
-    """Return index of the closing char for a balanced group starting at s[start]==o."""
     depth = 0
     i = start
     n = len(s)
@@ -201,7 +200,6 @@ def match_balanced(s, start, o="(", c=")"):
 
 
 def split_top_commas(s):
-    """Split on commas at brace/bracket/paren depth 0 (respects strings)."""
     parts = []
     depth = 0
     cur = []
@@ -237,7 +235,6 @@ def split_top_commas(s):
 
 
 def extract_template_exprs(js):
-    """Return the ${...} bodies of template literals (brace-balanced, string-aware)."""
     exprs = []
     i = 0
     n = len(js)
@@ -276,14 +273,6 @@ def extract_template_exprs(js):
 _REGEX_PREV = set("(,=[{:;!&|?+*%~^<>")
 
 def sanitize_js(js):
-    """Blank out comments and string literals while PRESERVING ${...} template
-    expressions, so identifier regexes don't fire inside strings.
-
-    State-machine based (code / 'sq' / "dq" / `tpl` / // line / /* block */ /
-    regex), NOT regex-based: a quote only ever closes what it opened, so
-    apostrophes inside double-quoted strings ("Veteran's Administration") or
-    quotes in comments can never mis-pair and delete large regions of code.
-    """
     out = []
     i = 0
     n = len(js)
@@ -547,7 +536,6 @@ def extract_lhs_idents(lhs, ex):
 
 
 def extract_decl(js, ex):
-    """var/let/const — multi-declarator and destructuring via a statement scanner."""
     for m in DECL_KEYWORD_RE.finditer(js):
         i = skip_ws(js, m.end())
         if i >= len(js):
@@ -896,14 +884,6 @@ def emit(ex, verbose, min_len, sinks_only):
 
 
 def build_url_batches(base_url, params, batch, value):
-    """Yield URLs, each carrying up to `batch` of the found params.
-
-    Existing query params on `base_url` are preserved; found params are
-    appended in chunks of `batch` so every candidate appears across the set:
-        base?orig=1&p1=x&p2=x&...&p25=x
-        base?orig=1&p26=x&p27=x&...&p50=x
-        ...
-    """
     sp = urlsplit(base_url)
     orig_qs = parse_qsl(sp.query, keep_blank_values=True)
     existing = {k for k, _ in orig_qs}
@@ -930,7 +910,6 @@ def emit_urls(ex, base_urls, batch, value, min_len, sinks_only, verbose):
 
 
 def parse_header_arg(s):
-    """'Name: value' -> (Name, value) for -H/--header."""
     if ":" not in s:
         raise argparse.ArgumentTypeError(f"header must look like 'Name: value', got {s!r}")
     k, v = s.split(":", 1)

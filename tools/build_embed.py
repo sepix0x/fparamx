@@ -1,12 +1,4 @@
 #!/usr/bin/env python3
-"""Rebuild the embedded support-file archive inside fparamx.py.
-
-    python3 tools/build_embed.py
-
-Zips wordlists/{paramfinder.py,edgeproxy.py,xss.yaml,xss-post.yaml} with fixed
-timestamps (reproducible build) and replaces the `_EMBEDDED_ZIP = (...)` block
-in fparamx.py, keeping the single-file distribution in sync.
-"""
 from __future__ import annotations
 
 import base64

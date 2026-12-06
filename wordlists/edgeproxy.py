@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Plain-HTTP forwarding shim: lets Go-based scanners (nuclei/ffuf/dalfox) reach
-origins that fingerprint the TLS client and tarpit Go's crypto/tls.
-
-nuclei  --(plain HTTP)-->  this shim  --(OpenSSL TLS via requests)-->  origin
-
-Usage:
-    python3 edgeproxy.py --origin https://components.arrow.com --port 8081
-    nuclei -u 'http://127.0.0.1:8081/federationregistrationservice/fed_reset_password.jsp?k=x' \
-           -t xss-checker.yaml -nh
-
-Rewrite each target URL by replacing the origin with http://127.0.0.1:8081.
-The Host header sent to the origin is the real one, so name-based routing works.
-"""
 
 import argparse
 import sys
