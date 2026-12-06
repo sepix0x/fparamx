@@ -7,12 +7,23 @@
 
 ```
 
-Have you ever wanted to build nuclei templates dynamically and integrate it in a workflow where finding reflected XSS vulnerabilities can become much faster and efficient?
-I finally decided to put this into action and built **fparamx**
-It uses Nuclei as its main engine and finds reflected XSS by injecting benign, uniquely marked values and not payloads and that's very important. It does not spray XSS payloads everywhere and it harmlessly searches for vulnerable parameters and paths for any vulnerable injection points.
+Have you ever wanted to build nuclei templates dynamically and integrate them
+into a workflow where finding reflected XSS vulnerabilities becomes much
+faster and more efficient? I finally decided to put this into action and built
+**fparamx**.
+
+It uses Nuclei as its main engine and finds reflected XSS by injecting benign,
+uniquely marked values — not payloads. That distinction matters: fparamx does
+not spray XSS payloads everywhere. It harmlessly searches for vulnerable
+parameters and paths, looking for reflection points.
+
 Here is the main workflow:
 
-Target is given to fparamx --> it searches the HTML for hidden parameters using fallparams and a built in parameter finder and merges these parameters together --> builds a dynamic template with these parameters --> searches for reflections (both with POST and GET methods) and matches the reflections with a built in nuclei matcher template --> outputs the vulnerable parameters.
+Target is given to fparamx → it searches the HTML for hidden parameters using
+fallparams and a built-in parameter finder, then merges them → builds a dynamic
+template from those parameters → searches for reflections using both POST and
+GET methods and matches them with a built-in nuclei matcher template → outputs
+the vulnerable parameters.
 
 > **Authorized testing only.** You are responsible for every target you scan.
 
@@ -22,11 +33,12 @@ Target is given to fparamx --> it searches the HTML for hidden parameters using 
   isolated, plus path-segment injection.
 - **Parameter-name injection** for pages that echo the parameter *name*
   (e.g. `name=""><1337fparamx"'>"`), using benign `"><label"'>` markers.
-- **Searches for reflections in path** so not only the parameters are probed, the value is also tested in the URL path as well.
-- **Static + dynamic**: bundled parameter wordlists plus harvested names 25 parameters per request with
-  a unique marker per parameter.
-- **Context-aware**: reports raw reflections, suppresses escaped ones and URL
-  echoes; recognizes Cloudflare, Akamai, Imperva, Sucuri, AWS WAF, F5,
+- **Reflections in the path** — not just parameters; the value is also tested
+  in the URL path.
+- **Static + dynamic**: bundled parameter wordlists plus harvested names,
+  25 parameters per request, with a unique marker per parameter.
+- **Context-aware**: reports raw reflections and suppresses escaped ones and
+  URL echoes; recognizes Cloudflare, Akamai, Imperva, Sucuri, AWS WAF, F5,
   CloudFront, Azure Front Door, Barracuda and FortiWeb block pages.
 
 
@@ -46,6 +58,9 @@ bash tools/build_fallparams.sh
 `fparamx.py` is a single self-contained file: `paramfinder.py`,
 `edgeproxy.py`, `xss.yaml` and `xss-post.yaml` are embedded. A `wordlists/`
 directory next to the script takes precedence.
+
+The patched fallparams build needs Go 1.21+ and is only required if you use
+fallparams for parameter harvesting.
 
 ## Usage
 
@@ -127,13 +142,24 @@ python3 tools/build_embed.py
 ```
 
 
-## Credits
+## Shoutouts
 
-Built on [ProjectDiscovery nuclei]. Bundled helper scripts and wordlists are
-included to keep the scanner a single file.
+fparamx is a thin orchestration layer on top of other people's excellent
+work. Huge thanks to:
+
+- **[ProjectDiscovery](https://github.com/projectdiscovery) and
+  [nuclei](https://github.com/projectdiscovery/nuclei)** — the scanning
+  engine, HTTP templating and matcher system that make dynamic reflection
+  detection possible.
+- **[ImAyrix](https://github.com/ImAyrix) and
+  [fallparams](https://github.com/ImAyrix/fallparams)** — the parameter
+  discovery tool fparamx uses to find hidden parameters. `tools/build_fallparams.sh`
+  builds a patched fallparams for the
+  [issue #9](https://github.com/ImAyrix/fallparams/issues/9) guard.
+
+None of this would exist without their work. Please star their repositories.
+
 
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-[nuclei]: https://github.com/projectdiscovery/nuclei
