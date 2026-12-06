@@ -21,6 +21,8 @@ Here is the main workflow:
 5. If vulnerable parameters are found, it prints the full URL, the vulnerable
    parameter and its value.
 
+> **Authorized testing only.** You are responsible for every target you scan.
+
 ## Features
 
 - **GET query, POST body and POST query**: every parameter, each surface
