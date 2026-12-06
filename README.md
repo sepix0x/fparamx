@@ -51,7 +51,7 @@ python3 -m pip install -r requirements.txt
 
 nuclei -version
 
-# optional: patched fallparams (fixes issue #9)
+# required: patched fallparams (self-checking; patches in place if broken)
 bash tools/build_fallparams.sh
 ```
 
@@ -59,8 +59,9 @@ bash tools/build_fallparams.sh
 `edgeproxy.py`, `xss.yaml` and `xss-post.yaml` are embedded. A `wordlists/`
 directory next to the script takes precedence.
 
-The patched fallparams build needs Go 1.21+ and is only required if you use
-fallparams for parameter harvesting.
+fallparams is required for parameter discovery. `tools/build_fallparams.sh`
+checks the installed binary; if it panics (issue #9), it patches and installs
+the fixed build in place, silently. The build needs Go 1.21+.
 
 ## Usage
 
