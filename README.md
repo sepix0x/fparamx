@@ -1,12 +1,3 @@
-```
- _____ ____   _    ____      _    __  ____  __
-|  ___|  _ \ / \  |  _ \    / \  |  \/  \ \/ /
-| |_  | |_) / _ \ | |_) |  / _ \ | |\/| |\  /
-|  _| |  __/ ___ \|  _ <  / ___ \| |  | |/  \
-|_|   |_| /_/   \_\_| \_\/_/   \_\_|  |_/_/\_\
-
-```
-
 Have you ever wanted to build nuclei templates dynamically and integrate them
 into a workflow where finding reflected XSS vulnerabilities becomes much
 faster and more efficient? I finally decided to put this into action and built
