@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+*.done
+hits.txt
+targets.txt
+.env
+.DS_Store
